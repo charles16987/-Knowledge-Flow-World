@@ -1,35 +1,56 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Article, PageType } from '../types';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ARTICLES, POPULAR_CATEGORIES } from '../data/blogData';
 import { Calendar, Clock, Eye, MessageSquare, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import Sidebar from './Sidebar';
 
-interface ListingViewProps {
-  setPage: (page: PageType, articleId?: string | null, customFilter?: { type: 'category' | 'tag', value: string } | null) => void;
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
-  selectedCategory: string | null;
-  setSelectedCategory: (category: string | null) => void;
-  selectedTag: string | null;
-  setSelectedTag: (tag: string | null) => void;
-  sortBy: string;
-  setSortBy: (sort: 'newest' | 'oldest' | 'most_viewed' | 'most_popular' | 'recently_updated' | 'reading_time') => void;
-}
-
 const ITEMS_PER_PAGE = 4;
 
-export default function ListingView({
-  setPage,
-  searchQuery,
-  setSearchQuery,
-  selectedCategory,
-  setSelectedCategory,
-  selectedTag,
-  setSelectedTag,
-  sortBy,
-  setSortBy,
-}: ListingViewProps) {
+export default function ListingView() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [currentPageNum, setCurrentPageNum] = useState(1);
+
+  const searchQuery = searchParams.get('search') || '';
+  const selectedCategory = searchParams.get('category') || null;
+  const selectedTag = searchParams.get('tag') || null;
+  const sortBy = searchParams.get('sort') || 'newest';
+
+  const setSearchQuery = (query: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (query) {
+      newParams.set('search', query);
+    } else {
+      newParams.delete('search');
+    }
+    setSearchParams(newParams);
+  };
+
+  const setSelectedCategory = (category: string | null) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (category) {
+      newParams.set('category', category);
+    } else {
+      newParams.delete('category');
+    }
+    setSearchParams(newParams);
+  };
+
+  const setSelectedTag = (tag: string | null) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (tag) {
+      newParams.set('tag', tag);
+    } else {
+      newParams.delete('tag');
+    }
+    setSearchParams(newParams);
+  };
+
+  const setSortBy = (sort: 'newest' | 'oldest' | 'most_viewed' | 'most_popular' | 'recently_updated' | 'reading_time') => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('sort', sort);
+    setSearchParams(newParams);
+  };
 
   // Reset page when filters change
   useEffect(() => {
@@ -53,10 +74,19 @@ export default function ListingView({
 
     // 2. Filter by Category
     if (selectedCategory) {
-      result = result.filter((a) => a.category === selectedCategory);
+      result = result.filter(
+        (a) => a.category.toLowerCase() === selectedCategory.toLowerCase()
+      );
     }
 
-    // 4. Sort
+    // 3. Filter by Tag (if applicable)
+    if (selectedTag) {
+      result = result.filter(
+        (a) => a.tags && a.tags.some((t) => t.toLowerCase() === selectedTag.toLowerCase())
+      );
+    }
+
+    // 4. Sort Articles
     switch (sortBy) {
       case 'oldest':
         result.sort((a, b) => new Date(a.publishDate).getTime() - new Date(b.publishDate).getTime());
@@ -90,15 +120,12 @@ export default function ListingView({
   }, [processedArticles, currentPageNum]);
 
   const handleArticleClick = (id: string) => {
-    setPage('details', id);
+    navigate(`/articles/${id}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleResetFilters = () => {
-    setSearchQuery('');
-    setSelectedCategory(null);
-    setSelectedTag(null);
-    setSortBy('newest');
+    setSearchParams({});
   };
 
   return (
@@ -124,7 +151,7 @@ export default function ListingView({
         <div className="flex flex-wrap gap-2 items-center">
           <button
             onClick={() => setSelectedCategory(null)}
-            className={`text-xs px-3 py-1.5 rounded-full font-medium transition-colors ${
+            className={`text-xs px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer ${
               selectedCategory === null
                 ? 'bg-blue-600 text-white'
                 : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
@@ -132,11 +159,11 @@ export default function ListingView({
           >
             All Categories
           </button>
-          {POPULAR_CATEGORIES.map((cat) => (
+          {POPULAR_CATEGORIES.slice(0, 5).map((cat) => (
             <button
               key={cat.name}
               onClick={() => setSelectedCategory(cat.name)}
-              className={`text-xs px-3 py-1.5 rounded-full font-medium transition-colors ${
+              className={`text-xs px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer ${
                 selectedCategory === cat.name
                   ? 'bg-blue-600 text-white'
                   : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800'
@@ -174,11 +201,11 @@ export default function ListingView({
         {/* Left Side: Article Cards & Pagination */}
         <div className="lg:col-span-8 space-y-10">
           {paginatedArticles.length === 0 ? (
-            <div className="text-center py-20 border border-dashed border-gray-200 dark:border-zinc-800 rounded-lg">
+            <div className="text-center py-20 border border-dashed border-gray-200 dark:border-zinc-800 rounded-lg animate-fade-in">
               <p className="text-zinc-500 dark:text-zinc-400 text-base">No articles found matching the filters.</p>
               <button
                 onClick={handleResetFilters}
-                className="mt-4 text-sm text-blue-600 dark:text-blue-400 font-semibold hover:underline"
+                className="mt-4 text-sm text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer"
               >
                 Clear all filters
               </button>
@@ -188,7 +215,7 @@ export default function ListingView({
               {paginatedArticles.map((article) => (
                 <article
                   key={article.id}
-                  className="group flex flex-col md:flex-row gap-6 border-b border-gray-100 dark:border-zinc-900 pb-10 last:border-0 last:pb-0"
+                  className="group flex flex-col md:flex-row gap-6 border-b border-gray-100 dark:border-zinc-900 pb-10 last:border-0 last:pb-0 animate-fade-in"
                 >
                   {/* Card Thumbnail */}
                   <div 
@@ -217,7 +244,7 @@ export default function ListingView({
                       </div>
                       <button
                         onClick={() => handleArticleClick(article.id)}
-                        className="font-sans text-xl font-bold text-zinc-900 dark:text-zinc-50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left leading-snug block"
+                        className="font-sans text-xl font-bold text-zinc-900 dark:text-zinc-50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left leading-snug block cursor-pointer"
                       >
                         {article.title}
                       </button>
@@ -271,7 +298,7 @@ export default function ListingView({
               <button
                 onClick={() => setCurrentPageNum((p) => Math.max(p - 1, 1))}
                 disabled={currentPageNum === 1}
-                className="inline-flex items-center gap-1 rounded border border-gray-300 dark:border-zinc-700 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 disabled:opacity-40 disabled:hover:bg-transparent"
+                className="inline-flex items-center gap-1 rounded border border-gray-300 dark:border-zinc-700 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
                 <span>Previous</span>
@@ -284,7 +311,7 @@ export default function ListingView({
                     <button
                       key={pgNum}
                       onClick={() => setCurrentPageNum(pgNum)}
-                      className={`text-xs font-mono font-semibold h-8 w-8 rounded-md flex items-center justify-center transition-colors ${
+                      className={`text-xs font-mono font-semibold h-8 w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
                         currentPageNum === pgNum
                           ? 'bg-blue-600 text-white'
                           : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900'
@@ -299,7 +326,7 @@ export default function ListingView({
               <button
                 onClick={() => setCurrentPageNum((p) => Math.min(p + 1, totalPages))}
                 disabled={currentPageNum === totalPages}
-                className="inline-flex items-center gap-1 rounded border border-gray-300 dark:border-zinc-700 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 disabled:opacity-40 disabled:hover:bg-transparent"
+                className="inline-flex items-center gap-1 rounded border border-gray-300 dark:border-zinc-700 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer"
               >
                 <span>Next</span>
                 <ChevronRight className="h-4 w-4" />
@@ -310,12 +337,7 @@ export default function ListingView({
 
         {/* Right Side: Sidebar Widget Column */}
         <div className="lg:col-span-4">
-          <Sidebar
-            setPage={setPage}
-            onSearch={(query) => setSearchQuery(query)}
-            selectedCategory={selectedCategory}
-            selectedTag={selectedTag}
-          />
+          <Sidebar />
         </div>
 
       </div>

@@ -2,56 +2,126 @@ import React from 'react';
 
 export default function PrivacyView() {
   return (
-    <div id="privacy-view-container" className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 transition-colors duration-200 bg-white dark:bg-zinc-950">
-      
-      <header className="border-b border-gray-250 dark:border-zinc-800 pb-8 mb-12 max-w-3xl mx-auto space-y-2">
-        <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400">Legal Agreement</span>
+    <div
+      id="privacy-view-container"
+      className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 transition-colors duration-200 bg-white dark:bg-zinc-950"
+    >
+      {/* Header */}
+      <header className="border-b border-gray-200 dark:border-zinc-800 pb-8 mb-12 max-w-3xl mx-auto space-y-2">
+        <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400">
+          Legal Information
+        </span>
+
         <h1 className="font-sans text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
           Privacy Policy
         </h1>
-        <p className="text-zinc-500 dark:text-zinc-400 text-xs">
-          Last revised: June 30, 2026 · 5 min read
+
+        <p className="text-zinc-500 dark:text-zinc-400 text-sm">
+          Last Updated: July 2026
         </p>
       </header>
 
+      {/* Content */}
       <div className="font-sans text-[18px] leading-[1.8] text-zinc-800 dark:text-zinc-200 space-y-8 max-w-[800px] mx-auto">
-        
+
         <p>
-          At Knowledge Flow World, accessible from our dev/prod endpoints, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by Knowledge Flow World and how we use it.
+          Welcome to <strong>Prime Learn Space</strong>. Your privacy is important to us.
+          This Privacy Policy explains what information we collect, how we use it,
+          and how we protect your data when you visit our website.
         </p>
 
-        <h2 className="font-sans text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 pt-4">1. Information We Collect</h2>
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+          1. Information We Collect
+        </h2>
+
         <p>
-          We operate this application as a client-side reading platform. We do not maintain user registration profiles or require password setups to read articles.
-        </p>
-        <p>
-          If you opt-in to subscribe to our <strong>Digest Brief (Newsletter)</strong>, we collect your professional email address. This email is used solely to dispatch technical briefs and updates; we never share, sell, or license our email distribution databases to external marketing parties.
+          We may collect basic information such as your IP address, browser type,
+          device information, pages visited, and time spent on our website.
+          If you contact us by email, we collect only the information you
+          voluntarily provide.
         </p>
 
-        <h2 className="font-sans text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 pt-4">2. Local Storage Usage</h2>
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+          2. Cookies
+        </h2>
+
         <p>
-          To deliver a high-quality user experience, we save your <strong>Bookmarks</strong> list and <strong>Dark Mode</strong> theme configuration directly inside your browser's local state storage container (localStorage).
-        </p>
-        <p>
-          These variables are fully client-side and can be wiped immediately at any time by clearing your browser's cache or cookies.
+          Prime Learn Space uses cookies to improve user experience,
+          remember preferences, analyze website traffic, and enhance website
+          performance. You can disable cookies through your browser settings.
         </p>
 
-        <h2 className="font-sans text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 pt-4">3. Log Files and Web Analytics</h2>
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+          3. Google AdSense & Third-Party Advertising
+        </h2>
+
         <p>
-          Knowledge Flow World follows a standard procedure of utilizing server log files. These files log visitors when they visit web applications hosted on Cloud Run. The information collected by log files includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date/time stamps, referring/exit pages, and possibly the number of clicks. These are not linked to any information that is personally identifiable.
+          We may display advertisements through Google AdSense and other advertising
+          partners. These partners may use cookies to show personalized or
+          non-personalized ads based on your browsing activity.
         </p>
 
-        <h2 className="font-sans text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 pt-4">4. Compliance and Legal Disclosures</h2>
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+          4. Analytics
+        </h2>
+
         <p>
-          We fully support privacy frameworks, including the California Consumer Privacy Act (CCPA) and the General Data Protection Regulation (GDPR). Since we do not track your identities or store data in remote servers, you maintain complete autonomy over your technical reading history.
+          We may use analytics services such as Google Analytics to understand how
+          visitors interact with our website. These services help us improve content,
+          user experience, and website performance.
         </p>
 
-        <div className="border-t border-gray-150 dark:border-zinc-800 pt-6 mt-12 text-xs text-zinc-400">
-          For any clarifications or data removal inquiries, please email our security officer at <span className="text-blue-600 hover:underline">security@insightjournal.com</span>.
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+          5. External Links
+        </h2>
+
+        <p>
+          Our articles may contain links to third-party websites.
+          We are not responsible for the privacy practices or content of those
+          external websites.
+        </p>
+
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+          6. Children's Privacy
+        </h2>
+
+        <p>
+          Prime Learn Space does not knowingly collect personal information from
+          children under the age of 13. If you believe a child has provided
+          personal information, please contact us immediately.
+        </p>
+
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+          7. Changes to This Policy
+        </h2>
+
+        <p>
+          We may update this Privacy Policy from time to time.
+          Any changes will be posted on this page with the latest update date.
+        </p>
+
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+          8. Contact Us
+        </h2>
+
+        <p>
+          If you have any questions regarding this Privacy Policy,
+          please contact us at:
+        </p>
+
+        <div className="border-t border-gray-200 dark:border-zinc-800 pt-6">
+          <p className="font-medium">
+            Email:
+            <a
+              href="mailto:charlescharlie1671998@gmail.com"
+              className="text-blue-600 hover:underline ml-2"
+            >
+              charlescharlie1671998@gmail.com
+            </a>
+          </p>
         </div>
 
       </div>
-
     </div>
   );
 }

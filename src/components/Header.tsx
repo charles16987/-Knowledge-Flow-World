@@ -1,44 +1,51 @@
 import React, { useState } from 'react';
-import { Search, Sun, Moon, Menu, X, BookOpen } from 'lucide-react';
+import { Sun, Moon, Menu, X, BookOpen } from 'lucide-react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { PageType } from '../types';
 
 interface HeaderProps {
-  currentPage: PageType;
-  setPage: (page: PageType, articleId?: string | null) => void;
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
   darkMode: boolean;
   toggleDarkMode: () => void;
 }
 
 export default function Header({
-  currentPage,
-  setPage,
-  searchQuery,
-  setSearchQuery,
   darkMode,
   toggleDarkMode
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showSearchInput, setShowSearchInput] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const navigationItems: { label: string; page: PageType }[] = [
-    { label: 'Home', page: 'home' },
-    { label: 'All Articles', page: 'listing' },
-    { label: 'About', page: 'about' },
-    { label: 'Contact', page: 'contact' },
+  const navigationItems: { label: string; page: PageType; path: string }[] = [
+    { label: 'Home', page: 'home', path: '/' },
+    { label: 'All Articles', page: 'listing', path: '/articles' },
+    { label: 'Tools', page: 'tools', path: '/tools' },
+    { label: 'About', page: 'about', path: '/about' },
+    { label: 'Contact', page: 'contact', path: '/contact' },
   ];
 
-  const handleNavClick = (page: PageType) => {
-    setPage(page);
-    setMobileMenuOpen(false);
+  // Determine current active page based on pathname
+  const getActivePage = (): PageType => {
+    const path = location.pathname;
+    if (path === '/' || path === '') return 'home';
+    if (path.startsWith('/articles')) {
+      const parts = path.split('/').filter(Boolean);
+      if (parts.length === 1) return 'listing';
+      return 'details';
+    }
+    if (path === '/tools') return 'tools';
+    if (path === '/about') return 'about';
+    if (path === '/contact') return 'contact';
+    if (path === '/privacy') return 'privacy';
+    if (path === '/terms') return 'terms';
+    return '404';
   };
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-    if (currentPage !== 'listing' && e.target.value) {
-      setPage('listing');
-    }
+  const currentPage = getActivePage();
+
+  const handleNavClick = (path: string) => {
+    setMobileMenuOpen(false);
+    navigate(path);
   };
 
   return (
@@ -48,23 +55,23 @@ export default function Header({
           
           {/* Logo */}
           <div className="flex items-center">
-            <button 
+            <Link 
               id="header-logo-btn"
-              onClick={() => handleNavClick('home')} 
+              to="/" 
               className="flex items-center gap-2 font-sans text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 hover:opacity-90"
             >
               <BookOpen className="h-6 w-6 text-blue-600 dark:text-blue-500" />
-              <span>Knowledge Flow World</span>
-            </button>
+              <span>Prime Learn Space</span>
+            </Link>
           </div>
 
           {/* Desktop Nav */}
           <nav id="desktop-nav" className="hidden md:flex items-center space-x-8">
             {navigationItems.map((item) => (
-              <button
+              <Link
                 id={`nav-item-${item.page}`}
                 key={item.page}
-                onClick={() => handleNavClick(item.page)}
+                to={item.path}
                 className={`font-sans text-sm font-medium transition-colors hover:text-blue-600 dark:hover:text-blue-400 ${
                   currentPage === item.page
                     ? 'text-blue-600 dark:text-blue-400 font-semibold'
@@ -72,53 +79,17 @@ export default function Header({
                 }`}
               >
                 {item.label}
-              </button>
+              </Link>
             ))}
           </nav>
 
-          {/* Search, Bookmarks, Theme and Hamburger */}
-          <div className="flex items-center gap-4">
-            {/* Search Bar - Expandable */}
-            <div className="relative flex items-center">
-              {showSearchInput || searchQuery ? (
-                <input
-                  id="header-search-input"
-                  type="text"
-                  placeholder="Search articles..."
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                  className="w-40 sm:w-60 rounded-md border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  autoFocus
-                />
-              ) : (
-                <button
-                  id="open-search-btn"
-                  onClick={() => setShowSearchInput(true)}
-                  className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 dark:text-zinc-400"
-                  aria-label="Search"
-                >
-                  <Search className="h-5 w-5" />
-                </button>
-              )}
-              {(showSearchInput || searchQuery) && (
-                <button
-                  id="clear-search-btn"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setShowSearchInput(false);
-                  }}
-                  className="absolute right-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
+          {/* Theme and Hamburger */}
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* Theme Toggle */}
             <button
               id="theme-toggle-btn"
               onClick={toggleDarkMode}
-              className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 dark:text-zinc-400"
+              className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 dark:text-zinc-400 cursor-pointer"
               aria-label="Toggle theme"
             >
               {darkMode ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-zinc-600" />}
@@ -128,7 +99,7 @@ export default function Header({
             <button
               id="mobile-menu-toggle"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 dark:text-zinc-400 md:hidden"
+              className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 dark:text-zinc-400 md:hidden cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -145,8 +116,8 @@ export default function Header({
               <button
                 id={`mobile-nav-item-${item.page}`}
                 key={item.page}
-                onClick={() => handleNavClick(item.page)}
-                className={`flex w-full py-2 font-sans text-base font-medium border-b border-gray-100 dark:border-zinc-900 last:border-0 ${
+                onClick={() => handleNavClick(item.path)}
+                className={`flex w-full py-2 font-sans text-base font-medium border-b border-gray-100 dark:border-zinc-900 last:border-0 text-left ${
                   currentPage === item.page
                     ? 'text-blue-600 dark:text-blue-400 font-semibold'
                     : 'text-zinc-600 dark:text-zinc-400'

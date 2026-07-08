@@ -1,37 +1,27 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
-import { PageType } from '../types';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { POPULAR_CATEGORIES } from '../data/blogData';
 
-interface SidebarProps {
-  setPage: (page: PageType, articleId?: string | null, customFilter?: { type: 'category' | 'tag', value: string } | null) => void;
-  onSearch?: (query: string) => void;
-  selectedCategory?: string | null;
-  selectedTag?: string | null;
-}
-
-export default function Sidebar({ setPage, onSearch, selectedCategory, selectedTag }: SidebarProps) {
+export default function Sidebar() {
   const [searchVal, setSearchVal] = useState('');
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const selectedCategory = searchParams.get('category');
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (onSearch) {
-      onSearch(searchVal);
+    if (searchVal.trim()) {
+      navigate(`/articles?search=${encodeURIComponent(searchVal.trim())}`);
     } else {
-      setPage('listing', null, null);
-      // Wait a moment for listing to load, set state or search
-      setTimeout(() => {
-        const searchInput = document.getElementById('header-search-input') as HTMLInputElement;
-        if (searchInput) {
-          searchInput.value = searchVal;
-          searchInput.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      }, 50);
+      navigate('/articles');
     }
   };
 
   const handleCategoryClick = (categoryName: string) => {
-    setPage('listing', null, { type: 'category', value: categoryName });
+    navigate(`/articles?category=${encodeURIComponent(categoryName)}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -39,7 +29,7 @@ export default function Sidebar({ setPage, onSearch, selectedCategory, selectedT
       
       {/* Search Widget */}
       <div id="sidebar-search-widget" className="border-b border-gray-200 dark:border-zinc-800 pb-8">
-        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 mb-4">Search Journal</h3>
+        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 mb-4">Search Articles</h3>
         <form onSubmit={handleSearchSubmit} className="relative">
           <input
             type="text"
@@ -50,7 +40,7 @@ export default function Sidebar({ setPage, onSearch, selectedCategory, selectedT
           />
           <button
             type="submit"
-            className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+            className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -67,7 +57,7 @@ export default function Sidebar({ setPage, onSearch, selectedCategory, selectedT
               <button
                 key={cat.name}
                 onClick={() => handleCategoryClick(cat.name)}
-                className={`flex items-center justify-between py-1.5 text-sm text-left transition-colors ${
+                className={`flex items-center justify-between py-1.5 text-sm text-left transition-colors cursor-pointer ${
                   isSelected 
                     ? 'text-blue-600 dark:text-blue-400 font-semibold' 
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -80,17 +70,6 @@ export default function Sidebar({ setPage, onSearch, selectedCategory, selectedT
               </button>
             );
           })}
-        </div>
-      </div>
-
-      {/* Advertisement Placeholder */}
-      <div id="sidebar-ad-widget" className="border border-dashed border-gray-300 dark:border-zinc-800 p-4 rounded text-center">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block mb-1">Sponsored</span>
-        <div className="bg-zinc-100 dark:bg-zinc-900 h-28 flex items-center justify-center rounded">
-          <p className="text-xs text-zinc-400 dark:text-zinc-500 px-4">
-            Cloud Sandbox Environment<br />
-            <span className="text-blue-500 hover:underline cursor-pointer font-semibold text-[11px]">Deploy in 2 seconds →</span>
-          </p>
         </div>
       </div>
 

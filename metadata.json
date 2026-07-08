@@ -1,5 +1,5 @@
 {
-  "name": "Blog Website",
+  "name": "Prime Learn Space",
   "description": "A professional, highly readable, and mobile-friendly blog website featuring extensive category management, bookmarks, advanced search, and a beautiful typography-first reading experience.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

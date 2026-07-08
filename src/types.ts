@@ -94,6 +94,7 @@ export type PageType =
   | 'privacy' 
   | 'terms'
   | 'bookmarks'
+  | 'tools'
   | '404';
 
 export interface AppState {

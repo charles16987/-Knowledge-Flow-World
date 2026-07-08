@@ -1,22 +1,39 @@
 import React, { useEffect } from 'react';
-import { PageType, Article } from '../types';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { PageType } from '../types';
 import { ARTICLES } from '../data/blogData';
 
-interface SEOManagerProps {
-  currentPage: PageType;
-  selectedArticleId: string | null;
-  selectedCategory: string | null;
-  selectedTag: string | null;
-  searchQuery: string;
-}
+export default function SEOManager() {
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
 
-export default function SEOManager({
-  currentPage,
-  selectedArticleId,
-  selectedCategory,
-  selectedTag,
-  searchQuery
-}: SEOManagerProps) {
+  // Determine current active page
+  const getActivePage = (): PageType => {
+    const path = location.pathname;
+    if (path === '/' || path === '') return 'home';
+    if (path.startsWith('/articles')) {
+      const parts = path.split('/').filter(Boolean);
+      if (parts.length === 1) return 'listing';
+      return 'details';
+    }
+    if (path === '/about') return 'about';
+    if (path === '/contact') return 'contact';
+    if (path === '/privacy') return 'privacy';
+    if (path === '/terms') return 'terms';
+    if (path.startsWith('/tools')) return 'tools';
+    return '404';
+  };
+
+  const currentPage = getActivePage();
+  const selectedCategory = searchParams.get('category');
+  const selectedTag = searchParams.get('tag');
+  const searchQuery = searchParams.get('search') || '';
+
+  // Extract selectedArticleId if on details view
+  const match = location.pathname.match(/^\/articles\/([^\/]+)/);
+  const articleIdCandidate = match ? match[1] : null;
+  const selectedArticleId = (articleIdCandidate && articleIdCandidate !== 'listing') ? articleIdCandidate : null;
+
   useEffect(() => {
     // 1. Get current active article if applicable
     const activeArticle = selectedArticleId 
@@ -24,7 +41,7 @@ export default function SEOManager({
       : null;
 
     // 2. Define standard fallback values
-    let title = "Knowledge Flow World — Premium Tech, Programming & Startup Analysis";
+    let title = "Prime Learn Space — Premium Tech, Programming & Startup Analysis";
     let description = "An independent, readability-first publishing platform exploring advanced TypeScript, autonomous AI engineering, minimal UI design, and startup SaaS economics.";
     const siteUrl = window.location.origin;
     let canonicalUrl = siteUrl;
@@ -33,7 +50,7 @@ export default function SEOManager({
     // 3. Dynamic metadata mapping per view
     switch (currentPage) {
       case 'home':
-        title = "Knowledge Flow World — Premium Tech, Programming & Startup Analysis";
+        title = "Prime Learn Space — Premium Tech, Programming & Startup Analysis";
         description = "An independent, readability-first publishing platform exploring advanced TypeScript, autonomous AI engineering, minimal UI design, and startup SaaS economics.";
         canonicalUrl = siteUrl;
         
@@ -45,7 +62,7 @@ export default function SEOManager({
               "@type": "WebSite",
               "@id": `${siteUrl}/#website`,
               "url": siteUrl,
-              "name": "Knowledge Flow World",
+              "name": "Prime Learn Space",
               "description": description,
               "publisher": {
                 "@id": `${siteUrl}/#organization`
@@ -59,15 +76,15 @@ export default function SEOManager({
             {
               "@type": "Organization",
               "@id": `${siteUrl}/#organization`,
-              "name": "Knowledge Flow World",
+              "name": "Prime Learn Space",
               "url": siteUrl,
               "logo": {
                 "@type": "ImageObject",
                 "url": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=150&h=150"
               },
               "sameAs": [
-                "https://twitter.com/insightjournal",
-                "https://github.com/insightjournal"
+                "https://twitter.com/primelearnspace",
+                "https://github.com/primelearnspace"
               ]
             }
           ]
@@ -76,19 +93,19 @@ export default function SEOManager({
 
       case 'listing':
         if (selectedCategory) {
-          title = `${selectedCategory} Articles & Guides | Knowledge Flow World`;
+          title = `${selectedCategory} Articles & Guides | Prime Learn Space`;
           description = `Browse our expert technical analyses, guidelines, and detailed tutorials focused on ${selectedCategory}.`;
           canonicalUrl = `${siteUrl}/#listing?category=${encodeURIComponent(selectedCategory)}`;
         } else if (selectedTag) {
-          title = `Tag: #${selectedTag} Publications | Knowledge Flow World`;
+          title = `Tag: #${selectedTag} Publications | Prime Learn Space`;
           description = `Technical write-ups, engineering notes, and reviews tagged under ${selectedTag}.`;
           canonicalUrl = `${siteUrl}/#listing?tag=${encodeURIComponent(selectedTag)}`;
         } else if (searchQuery) {
-          title = `Search Results for "${searchQuery}" | Knowledge Flow World`;
+          title = `Search Results for "${searchQuery}" | Prime Learn Space`;
           description = `Explore technical insights and publications matching key term: ${searchQuery}.`;
           canonicalUrl = `${siteUrl}/#listing?search=${encodeURIComponent(searchQuery)}`;
         } else {
-          title = "Publications Directory — Full Index | Knowledge Flow World";
+          title = "Publications Directory — Full Index | Prime Learn Space";
           description = "Full index of detailed developer guides, design systems, and software economics tutorials.";
           canonicalUrl = `${siteUrl}/#listing`;
         }
@@ -104,7 +121,7 @@ export default function SEOManager({
           "isPartOf": {
             "@type": "WebSite",
             "url": siteUrl,
-            "name": "Knowledge Flow World"
+            "name": "Prime Learn Space"
           },
           "mainEntity": {
             "@type": "ItemList",
@@ -120,7 +137,7 @@ export default function SEOManager({
 
       case 'details':
         if (activeArticle) {
-          title = `${activeArticle.title} | Knowledge Flow World`;
+          title = `${activeArticle.title} | Prime Learn Space`;
           description = activeArticle.excerpt;
           canonicalUrl = `${siteUrl}/#details?id=${activeArticle.id}`;
 
@@ -132,7 +149,7 @@ export default function SEOManager({
             "isPartOf": {
               "@type": "WebSite",
               "url": siteUrl,
-              "name": "Knowledge Flow World"
+              "name": "Prime Learn Space"
             },
             "headline": activeArticle.title,
             "description": activeArticle.excerpt,
@@ -147,7 +164,7 @@ export default function SEOManager({
             },
             "publisher": {
               "@type": "Organization",
-              "name": "Knowledge Flow World",
+              "name": "Prime Learn Space",
               "logo": {
                 "@type": "ImageObject",
                 "url": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=150&h=150"
@@ -161,8 +178,8 @@ export default function SEOManager({
         break;
 
       case 'about':
-        title = "About Our Editorial Board & Mission | Knowledge Flow World";
-        description = "Learn more about the mission of Knowledge Flow World to provide clean, readability-first digital publications and technical analysis.";
+        title = "About Our Editorial Board & Mission | Prime Learn Space";
+        description = "Learn more about the mission of Prime Learn Space to provide clean, readability-first digital publications and technical analysis.";
         canonicalUrl = `${siteUrl}/#about`;
         schemaMarkup = {
           "@context": "https://schema.org",
@@ -173,15 +190,15 @@ export default function SEOManager({
           "description": description,
           "mainEntity": {
             "@type": "Organization",
-            "name": "Knowledge Flow World",
+            "name": "Prime Learn Space",
             "description": "An independent digital publication exploring systems architectures, frontend compilers, and business unit economics."
           }
         };
         break;
 
       case 'contact':
-        title = "Contact Our Editorial Staff | Knowledge Flow World";
-        description = "Get in touch with the editorial team at Knowledge Flow World regarding technical tips, reviews, or advertising pitches.";
+        title = "Contact Our Editorial Staff | Prime Learn Space";
+        description = "Get in touch with the editorial team at Prime Learn Space regarding technical tips, reviews, or advertising pitches.";
         canonicalUrl = `${siteUrl}/#contact`;
         schemaMarkup = {
           "@context": "https://schema.org",
@@ -194,20 +211,37 @@ export default function SEOManager({
         break;
 
       case 'privacy':
-        title = "Privacy Policy | Knowledge Flow World";
+        title = "Privacy Policy | Prime Learn Space";
         description = "Read our strict privacy policy regarding complete client-side cookie anonymity and browser state storage.";
         canonicalUrl = `${siteUrl}/#privacy`;
         break;
 
       case 'terms':
-        title = "Terms of Service & Code Licenses | Knowledge Flow World";
+        title = "Terms of Service & Code Licenses | Prime Learn Space";
         description = "Read our terms of service regarding tech tutorial code integration licenses and comments usage guidelines.";
         canonicalUrl = `${siteUrl}/#terms`;
         break;
 
+      case 'tools':
+        {
+          const toolMatch = location.pathname.match(/^\/tools\/([^\/]+)/);
+          const selectedToolId = toolMatch ? toolMatch[1] : null;
+          if (selectedToolId) {
+            const toolName = selectedToolId.charAt(0).toUpperCase() + selectedToolId.slice(1);
+            title = `Free ${toolName} Estimation Tool & Construction Material Calculator | Prime Learn Space`;
+            description = `Estimate standard quantities, total dynamic costs, and detailed structural volumes with our specialized ${toolName} civil engineering calculator.`;
+            canonicalUrl = `${siteUrl}/tools/${selectedToolId}`;
+          } else {
+            title = "Civil Engineering Material Calculators & Structural Estimators | Prime Learn Space";
+            description = "Explore our set of technical engineering tools. Calculate concrete mix ratios, brick masonry wall counts, rebar structural steel weights, borewell drilling, and construction material costs.";
+            canonicalUrl = `${siteUrl}/tools`;
+          }
+        }
+        break;
+
       case '404':
       default:
-        title = "Page Not Found (404) | Knowledge Flow World";
+        title = "Page Not Found (404) | Prime Learn Space";
         description = "The requested publication path could not be resolved in our directory listings.";
         break;
     }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Article, Comment, PageType } from '../types';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Comment } from '../types';
 import { ARTICLES } from '../data/blogData';
 import { 
   Calendar, Clock, Eye, MessageSquare, Share2, Twitter, 
@@ -9,34 +10,19 @@ import {
 import Sidebar from './Sidebar';
 
 interface DetailsViewProps {
-  articleId: string;
-  setPage: (page: PageType, articleId?: string | null, customFilter?: { type: 'category' | 'tag', value: string } | null) => void;
   comments: Comment[];
   addComment: (comment: Omit<Comment, 'id' | 'createdAt'>) => void;
 }
 
 export default function DetailsView({
-  articleId,
-  setPage,
   comments,
   addComment,
 }: DetailsViewProps) {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
-  
-  // Local form state
-  const [commentName, setCommentName] = useState('');
-  const [commentEmail, setCommentEmail] = useState('');
-  const [commentText, setCommentText] = useState('');
-  const [commentSubmitted, setCommentSubmitted] = useState(false);
-
-  // Active section state for TOC tracking
   const [activeSection, setActiveSection] = useState('');
-
-  const article = ARTICLES.find(a => a.id === articleId) || ARTICLES[0];
-
-  // Get comments for this specific article
-  const articleComments = comments.filter(c => c.articleId === article.id);
-
+  const article = ARTICLES.find(a => a.id === id) || ARTICLES[0];
   // Next and Previous Articles
   const currentIndex = ARTICLES.findIndex(a => a.id === article.id);
   const prevArticle = currentIndex > 0 ? ARTICLES[currentIndex - 1] : null;
@@ -74,30 +60,15 @@ export default function DetailsView({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleCommentSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (commentName.trim() && commentText.trim()) {
-      addComment({
-        articleId: article.id,
-        authorName: commentName,
-        authorEmail: commentEmail,
-        content: commentText
-      });
-      setCommentName('');
-      setCommentEmail('');
-      setCommentText('');
-      setCommentSubmitted(true);
-      setTimeout(() => setCommentSubmitted(false), 3000);
-    }
-  };
+
 
   const handleArticleClick = (id: string) => {
-    setPage('details', id);
+    navigate(`/articles/${id}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCategoryClick = (category: string) => {
-    setPage('listing', null, { type: 'category', value: category });
+    navigate(`/articles?category=${encodeURIComponent(category)}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -110,11 +81,11 @@ export default function DetailsView({
       
       {/* 1. Breadcrumb Navigation */}
       <nav id="details-breadcrumb" className="text-xs text-zinc-400 font-mono mb-6 flex flex-wrap items-center gap-1.5">
-        <button onClick={() => setPage('home')} className="hover:text-zinc-600 dark:hover:text-zinc-200">Home</button>
+        <button onClick={() => navigate('/')} className="hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer">Home</button>
         <span>/</span>
-        <button onClick={() => setPage('listing')} className="hover:text-zinc-600 dark:hover:text-zinc-200">Articles</button>
+        <button onClick={() => navigate('/articles')} className="hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer">Articles</button>
         <span>/</span>
-        <button onClick={() => handleCategoryClick(article.category)} className="hover:text-zinc-600 dark:hover:text-zinc-200">{article.category}</button>
+        <button onClick={() => handleCategoryClick(article.category)} className="hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer">{article.category}</button>
         <span>/</span>
         <span className="text-zinc-900 dark:text-zinc-100 font-semibold truncate max-w-xs">{article.title}</span>
       </nav>
@@ -269,7 +240,7 @@ export default function DetailsView({
                   {sec.title}
                 </h2>
                 {sec.paragraphs.map((p, pIdx) => (
-                  <p key={pIdx} className="text-zinc-200 dark:text-zinc-350">
+                  <p key={pIdx} className="text-zinc-700 dark:text-zinc-350">
                     {p}
                   </p>
                 ))}
@@ -277,11 +248,11 @@ export default function DetailsView({
                 {/* Optional List block */}
                 {sec.hasList && sec.listItems && (
                   sec.listType === "number" ? (
-                    <ol className="list-decimal pl-6 space-y-2 text-zinc-200 dark:text-zinc-350 font-sans">
+                    <ol className="list-decimal pl-6 space-y-2 text-zinc-700 dark:text-zinc-350 font-sans">
                       {sec.listItems.map((item, idx) => <li key={idx}>{item}</li>)}
                     </ol>
                   ) : (
-                    <ul className="list-disc pl-6 space-y-2 text-zinc-200 dark:text-zinc-350 font-sans">
+                    <ul className="list-disc pl-6 space-y-2 text-zinc-700 dark:text-zinc-350 font-sans">
                       {sec.listItems.map((item, idx) => <li key={idx}>{item}</li>)}
                     </ul>
                   )
@@ -359,7 +330,7 @@ export default function DetailsView({
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200 dark:divide-zinc-800 text-zinc-200 dark:text-zinc-350">
+                      <tbody className="divide-y divide-gray-200 dark:divide-zinc-800 text-zinc-700 dark:text-zinc-350">
                         {sec.table.rows.map((row, rIdx) => (
                           <tr key={rIdx} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/10">
                             {row.map((cell, cIdx) => (
@@ -383,7 +354,7 @@ export default function DetailsView({
                 <div className="space-y-4">
                   {article.infographic.data.map((item, idx) => (
                     <div key={idx} className="space-y-1">
-                      <div className="flex justify-between text-xs font-mono font-semibold text-zinc-200 dark:text-zinc-300">
+                      <div className="flex justify-between text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300">
                         <span>{item.label}</span>
                         <span>{item.value}%</span>
                       </div>
@@ -400,13 +371,13 @@ export default function DetailsView({
                   ))}
                 </div>
                 <p className="text-[11px] text-zinc-400 font-mono text-center pt-2">
-                  Source: Empirical tests & user telemetry, Knowledge Flow World Board 2026.
+                  Source: Empirical tests & user telemetry, Prime Learn Space Board 2026.
                 </p>
               </div>
             )}
 
             {/* Related Images */}
-            {/* <div className="grid grid-cols-2 gap-4 my-8">
+            <div className="grid grid-cols-2 gap-4 my-8">
               <div className="aspect-16/10 rounded-lg overflow-hidden bg-zinc-50 border border-gray-200 dark:border-zinc-800">
                 <img 
                   src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&q=80&w=600&h=400" 
@@ -421,7 +392,7 @@ export default function DetailsView({
                   className="h-full w-full object-cover"
                 />
               </div>
-            </div> */}
+            </div>
 
             {/* Inline FAQs */}
             {article.faq && article.faq.length > 0 && (
@@ -450,7 +421,7 @@ export default function DetailsView({
             {/* Conclusion */}
             <div className="pt-4 border-t border-gray-100 dark:border-zinc-900">
               <h3 className="font-sans text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mb-3">Conclusion</h3>
-              <p className="text-zinc-200 dark:text-zinc-350">
+              <p className="text-zinc-700 dark:text-zinc-350">
                 {article.conclusion}
               </p>
             </div>
@@ -564,7 +535,7 @@ export default function DetailsView({
               </div>
             )}
 
-            {/* 8. Comments Module */}
+            {/* No comments section */}
 
           </article>
         </div>
@@ -572,9 +543,7 @@ export default function DetailsView({
         {/* RIGHT COLUMN: Sticky Sidebar Widgets */}
         <div className="lg:col-span-3">
           <div className="sticky top-24">
-            <Sidebar
-              setPage={setPage}
-            />
+            <Sidebar />
           </div>
         </div>
 

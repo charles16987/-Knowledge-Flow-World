@@ -1,25 +1,22 @@
 import React from 'react';
-import { Article, PageType } from '../types';
+import { useNavigate } from 'react-router-dom';
 import { ARTICLES, POPULAR_CATEGORIES } from '../data/blogData';
 import { ArrowRight, Clock, Calendar, TrendingUp, Sparkles } from 'lucide-react';
 
-interface HomeViewProps {
-  setPage: (page: PageType, articleId?: string | null, customFilter?: { type: 'category' | 'tag', value: string } | null) => void;
-}
+export default function HomeView() {
+  const navigate = useNavigate();
 
-export default function HomeView({ setPage }: HomeViewProps) {
-  // Filtered lists for remaining sections
   const featuredArticle = ARTICLES.find(a => a.featured) || ARTICLES[0];
   const latestArticles = [...ARTICLES].sort((a, b) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()).slice(0, 3);
   const trendingArticles = ARTICLES.filter(a => a.trending).slice(0, 3);
 
   const handleArticleClick = (id: string) => {
-    setPage('details', id);
+    navigate(`/articles/${id}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCategoryClick = (categoryName: string) => {
-    setPage('listing', null, { type: 'category', value: categoryName });
+    navigate(`/articles?category=${encodeURIComponent(categoryName)}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -35,7 +32,7 @@ export default function HomeView({ setPage }: HomeViewProps) {
             </span>
             <button
               onClick={() => handleArticleClick(featuredArticle.id)}
-              className="text-left group block"
+              className="text-left group block cursor-pointer"
             >
               <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200 leading-[1.15]">
                 {featuredArticle.title}
@@ -62,7 +59,7 @@ export default function HomeView({ setPage }: HomeViewProps) {
               <button
                 id="hero-read-more-btn"
                 onClick={() => handleArticleClick(featuredArticle.id)}
-                className="inline-flex items-center gap-2 rounded bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 transition-colors"
+                className="inline-flex items-center gap-2 rounded bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 transition-colors cursor-pointer"
               >
                 <span>Read Full Article</span>
                 <ArrowRight className="h-4 w-4" />
@@ -96,7 +93,7 @@ export default function HomeView({ setPage }: HomeViewProps) {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {trendingArticles.map((article, index) => (
-                <div key={article.id} className="space-y-3 group">
+                <div key={article.id} className="space-y-3 group animate-fade-in">
                   <span className="font-mono text-3xl font-extrabold text-zinc-200 dark:text-zinc-800 block">
                     0{index + 1}
                   </span>
@@ -106,7 +103,7 @@ export default function HomeView({ setPage }: HomeViewProps) {
                     </span>
                     <button
                       onClick={() => handleArticleClick(article.id)}
-                      className="font-sans text-base font-bold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left leading-snug line-clamp-2"
+                      className="font-sans text-base font-bold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left leading-snug line-clamp-2 cursor-pointer"
                     >
                       {article.title}
                     </button>
@@ -134,7 +131,7 @@ export default function HomeView({ setPage }: HomeViewProps) {
                 <button
                   key={cat.name}
                   onClick={() => handleCategoryClick(cat.name)}
-                  className={`flex flex-col items-start p-4 rounded-lg border border-gray-100 dark:border-zinc-900 text-left transition-all hover:border-gray-300 dark:hover:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30`}
+                  className="flex flex-col items-start p-4 rounded-lg border border-gray-100 dark:border-zinc-900 text-left transition-all hover:border-gray-300 dark:hover:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30 cursor-pointer"
                 >
                   <span className="font-sans text-sm font-semibold text-zinc-800 dark:text-zinc-200 block">
                     {cat.name}
@@ -156,8 +153,11 @@ export default function HomeView({ setPage }: HomeViewProps) {
           <div className="flex items-center justify-between border-b border-gray-100 dark:border-zinc-800 pb-3">
             <h2 className="font-sans text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Latest Articles</h2>
             <button
-              onClick={() => setPage('listing')}
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline font-semibold"
+              onClick={() => {
+                navigate('/articles');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="text-sm text-blue-600 dark:text-blue-400 hover:underline font-semibold cursor-pointer"
             >
               View all articles
             </button>
@@ -181,7 +181,7 @@ export default function HomeView({ setPage }: HomeViewProps) {
                   </span>
                   <button
                     onClick={() => handleArticleClick(article.id)}
-                    className="font-sans text-lg font-bold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left leading-snug block font-sans"
+                    className="font-sans text-lg font-bold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left leading-snug block font-sans cursor-pointer"
                   >
                     {article.title}
                   </button>
