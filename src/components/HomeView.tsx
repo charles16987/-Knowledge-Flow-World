@@ -6,8 +6,8 @@ import { ArrowRight, Clock, Calendar, TrendingUp, Sparkles } from 'lucide-react'
 export default function HomeView() {
   const navigate = useNavigate();
 
-  const featuredArticle = ARTICLES.find(a => a.featured) || ARTICLES[0];
-  const latestArticles = [...ARTICLES].sort((a, b) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()).slice(0, 3);
+  const featuredArticle = ARTICLES[ARTICLES.length - 1];
+  const latestArticles = [...ARTICLES].sort((a, b) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()).slice(0, 6);
   const trendingArticles = ARTICLES.filter(a => a.trending).slice(0, 3);
 
   const handleArticleClick = (id: string) => {

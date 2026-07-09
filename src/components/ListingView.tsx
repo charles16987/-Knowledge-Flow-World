@@ -338,6 +338,7 @@ export default function ListingView() {
         {/* Right Side: Sidebar Widget Column */}
         <div className="lg:col-span-4">
           <Sidebar />
+          
         </div>
 
       </div>

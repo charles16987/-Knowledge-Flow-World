@@ -377,7 +377,7 @@ export default function DetailsView({
             )}
 
             {/* Related Images */}
-            <div className="grid grid-cols-2 gap-4 my-8">
+            {/* <div className="grid grid-cols-2 gap-4 my-8">
               <div className="aspect-16/10 rounded-lg overflow-hidden bg-zinc-50 border border-gray-200 dark:border-zinc-800">
                 <img 
                   src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&q=80&w=600&h=400" 
@@ -392,7 +392,7 @@ export default function DetailsView({
                   className="h-full w-full object-cover"
                 />
               </div>
-            </div>
+            </div> */}
 
             {/* Inline FAQs */}
             {article.faq && article.faq.length > 0 && (
