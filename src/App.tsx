@@ -120,25 +120,32 @@ export default function App() {
     }
   }, []);
 
-  // 1. User interactive lists (Comments stored in localStorage)
-  const [comments, setComments] = useState<Comment[]>(() => {
-    try {
-      const saved = localStorage.getItem('ij_comments');
-      return saved ? JSON.parse(saved) : INITIAL_COMMENTS;
-    } catch {
-      return INITIAL_COMMENTS;
-    }
-  });
+  // 1. User interactive lists (Comments started with defaults for SSR)
+  const [comments, setComments] = useState<Comment[]>(INITIAL_COMMENTS);
 
-  // 2. Dark mode state
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
+  // 2. Dark mode state (defaults to true for SSR)
+  const [darkMode, setDarkMode] = useState<boolean>(true);
+
+  // Load from localStorage on client-side mount
+  useEffect(() => {
     try {
-      const saved = localStorage.getItem('ij_dark_mode');
-      return saved ? saved === 'true' : true;
-    } catch {
-      return true;
+      const savedComments = localStorage.getItem('ij_comments');
+      if (savedComments) {
+        setComments(JSON.parse(savedComments));
+      }
+    } catch (e) {
+      console.error("Failed to read comments from localStorage:", e);
     }
-  });
+
+    try {
+      const savedDarkMode = localStorage.getItem('ij_dark_mode');
+      if (savedDarkMode !== null) {
+        setDarkMode(savedDarkMode === 'true');
+      }
+    } catch (e) {
+      console.error("Failed to read dark mode from localStorage:", e);
+    }
+  }, []);
 
   // 3. Scroll Reading Progress bar state
   const [scrollPercent, setScrollPercent] = useState(0);

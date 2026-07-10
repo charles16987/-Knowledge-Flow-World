@@ -22,7 +22,15 @@ export default function DetailsView({
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const [shareUrl, setShareUrl] = useState('');
   const article = ARTICLES.find(a => a.id === id) || ARTICLES[0];
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setShareUrl(window.location.href);
+    }
+  }, [article.id]);
+
   // Next and Previous Articles
   const currentIndex = ARTICLES.findIndex(a => a.id === article.id);
   const prevArticle = currentIndex > 0 ? ARTICLES[currentIndex - 1] : null;
@@ -102,6 +110,20 @@ export default function DetailsView({
           {article.title}
         </h1>
         
+        {article.tags && article.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {article.tags.map((tag) => (
+              <button
+                key={tag}
+                onClick={() => navigate(`/articles?tag=${encodeURIComponent(tag)}`)}
+                className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 hover:text-blue-600 dark:hover:text-blue-400 border border-transparent hover:border-blue-100 dark:hover:border-blue-900/50 transition-all cursor-pointer"
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+        )}
+        
         {/* Author Bio Line */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-b border-gray-100 dark:border-zinc-900 py-4">
           <div className="flex items-center gap-3">
@@ -177,6 +199,7 @@ export default function DetailsView({
                 <a
                   href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   referrerPolicy="no-referrer"
                   className="rounded-md border border-gray-200 dark:border-zinc-800 p-2 text-zinc-500 hover:text-blue-400 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900"
                   aria-label="Share on Twitter"
@@ -185,8 +208,9 @@ export default function DetailsView({
                 </a>
                 {/* LinkedIn */}
                 <a
-                  href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(window.location.href)}&title=${encodeURIComponent(article.title)}`}
+                  href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(article.title)}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   referrerPolicy="no-referrer"
                   className="rounded-md border border-gray-200 dark:border-zinc-800 p-2 text-zinc-500 hover:text-blue-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900"
                   aria-label="Share on LinkedIn"
@@ -195,8 +219,9 @@ export default function DetailsView({
                 </a>
                 {/* Facebook */}
                 <a
-                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`}
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   referrerPolicy="no-referrer"
                   className="rounded-md border border-gray-200 dark:border-zinc-800 p-2 text-zinc-500 hover:text-blue-700 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900"
                   aria-label="Share on Facebook"
@@ -377,7 +402,7 @@ export default function DetailsView({
             )}
 
             {/* Related Images */}
-            {/* <div className="grid grid-cols-2 gap-4 my-8">
+            <div className="grid grid-cols-2 gap-4 my-8">
               <div className="aspect-16/10 rounded-lg overflow-hidden bg-zinc-50 border border-gray-200 dark:border-zinc-800">
                 <img 
                   src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&q=80&w=600&h=400" 
@@ -392,7 +417,7 @@ export default function DetailsView({
                   className="h-full w-full object-cover"
                 />
               </div>
-            </div> */}
+            </div>
 
             {/* Inline FAQs */}
             {article.faq && article.faq.length > 0 && (
@@ -425,6 +450,24 @@ export default function DetailsView({
                 {article.conclusion}
               </p>
             </div>
+
+            {/* Article Tags */}
+            {article.tags && article.tags.length > 0 && (
+              <div className="pt-6 border-t border-gray-100 dark:border-zinc-900">
+                <span className="text-xs font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block mb-2">Explore Related Topics</span>
+                <div className="flex flex-wrap gap-2">
+                  {article.tags.map((tag) => (
+                    <button
+                      key={tag}
+                      onClick={() => navigate(`/articles?tag=${encodeURIComponent(tag)}`)}
+                      className="text-xs font-mono px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 hover:text-blue-600 dark:hover:text-blue-400 border border-zinc-200 dark:border-zinc-800 hover:border-blue-200 dark:hover:border-blue-900/50 transition-all cursor-pointer"
+                    >
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Call To Action Box */}
             <div className="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/30 dark:bg-blue-950/10 p-6 sm:p-8 text-center space-y-4 my-10">
@@ -464,8 +507,8 @@ export default function DetailsView({
                   {article.author.bio}
                 </p>
                 <div className="flex gap-4 text-xs font-mono pt-1 text-blue-600 dark:text-blue-400">
-                  {article.author.twitter && <a href={`https://twitter.com/${article.author.twitter}`} target="_blank" className="hover:underline">@{article.author.twitter}</a>}
-                  {article.author.github && <a href={`https://github.com/${article.author.github}`} target="_blank" className="hover:underline">GitHub</a>}
+                  {article.author.twitter && <a href={`https://twitter.com/${article.author.twitter}`} target="_blank" rel="noopener noreferrer" className="hover:underline">@{article.author.twitter}</a>}
+                  {article.author.github && <a href={`https://github.com/${article.author.github}`} target="_blank" rel="noopener noreferrer" className="hover:underline">GitHub</a>}
                 </div>
               </div>
             </div>

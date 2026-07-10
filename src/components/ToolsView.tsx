@@ -28,7 +28,7 @@ import {
 type ToolTab = 'cement' | 'brick' | 'steel' | 'mix' | 'building' | 'borewell';
 
 // Directory metadata for all available tools
-const TOOLS_DATA = [
+export const TOOLS_DATA = [
   {
     id: 'cement' as ToolTab,
     title: 'Cement, Sand & Aggregate Slab Estimator',

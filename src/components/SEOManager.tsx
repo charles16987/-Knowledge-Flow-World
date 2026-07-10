@@ -45,6 +45,7 @@ export default function SEOManager() {
     let description = "An independent, readability-first publishing platform exploring advanced TypeScript, autonomous AI engineering, minimal UI design, and startup SaaS economics.";
     const siteUrl = window.location.origin;
     let canonicalUrl = siteUrl;
+    let keywords = "Prime Learn Space, Tech, Programming, Startup Analysis, TypeScript, AI Engineering, Minimal UI Design, SaaS Economics";
     let schemaMarkup: any = null;
 
     // 3. Dynamic metadata mapping per view
@@ -53,6 +54,7 @@ export default function SEOManager() {
         title = "Prime Learn Space — Premium Tech, Programming & Startup Analysis";
         description = "An independent, readability-first publishing platform exploring advanced TypeScript, autonomous AI engineering, minimal UI design, and startup SaaS economics.";
         canonicalUrl = siteUrl;
+        keywords = "Prime Learn Space, Tech, Programming, Startup Analysis, TypeScript, AI Engineering, Minimal UI Design, SaaS Economics";
         
         // Home page combined website and publisher organization schema
         schemaMarkup = {
@@ -66,7 +68,7 @@ export default function SEOManager() {
               "description": description,
               "publisher": {
                 "@id": `${siteUrl}/#organization`
-              },
+               },
               "potentialAction": {
                 "@type": "SearchAction",
                 "target": `${siteUrl}/?search={search_term_string}`,
@@ -96,18 +98,22 @@ export default function SEOManager() {
           title = `${selectedCategory} Articles & Guides | Prime Learn Space`;
           description = `Browse our expert technical analyses, guidelines, and detailed tutorials focused on ${selectedCategory}.`;
           canonicalUrl = `${siteUrl}/#listing?category=${encodeURIComponent(selectedCategory)}`;
+          keywords = `${selectedCategory}, Technology, Programming, Startup, Guides, Tutorials, Prime Learn Space`;
         } else if (selectedTag) {
           title = `Tag: #${selectedTag} Publications | Prime Learn Space`;
           description = `Technical write-ups, engineering notes, and reviews tagged under ${selectedTag}.`;
           canonicalUrl = `${siteUrl}/#listing?tag=${encodeURIComponent(selectedTag)}`;
+          keywords = `${selectedTag}, Publications, Tags, Articles, Prime Learn Space`;
         } else if (searchQuery) {
           title = `Search Results for "${searchQuery}" | Prime Learn Space`;
           description = `Explore technical insights and publications matching key term: ${searchQuery}.`;
           canonicalUrl = `${siteUrl}/#listing?search=${encodeURIComponent(searchQuery)}`;
+          keywords = `${searchQuery}, Search, Publications, Prime Learn Space`;
         } else {
           title = "Publications Directory — Full Index | Prime Learn Space";
           description = "Full index of detailed developer guides, design systems, and software economics tutorials.";
           canonicalUrl = `${siteUrl}/#listing`;
+          keywords = "Directory, Publications, Guides, Design Systems, Software Economics, Tutorials, Prime Learn Space";
         }
 
         // Collection Page Schema
@@ -140,6 +146,9 @@ export default function SEOManager() {
           title = `${activeArticle.title} | Prime Learn Space`;
           description = activeArticle.excerpt;
           canonicalUrl = `${siteUrl}/#details?id=${activeArticle.id}`;
+          if (activeArticle.tags && activeArticle.tags.length > 0) {
+            keywords = activeArticle.tags.join(', ');
+          }
 
           // Precise TechArticle or BlogPosting Schema for detail view
           schemaMarkup = {
@@ -181,6 +190,7 @@ export default function SEOManager() {
         title = "About Our Editorial Board & Mission | Prime Learn Space";
         description = "Learn more about the mission of Prime Learn Space to provide clean, readability-first digital publications and technical analysis.";
         canonicalUrl = `${siteUrl}/#about`;
+        keywords = "About, Editorial Board, Mission, Prime Learn Space, Digital Publications, Technical Analysis";
         schemaMarkup = {
           "@context": "https://schema.org",
           "@type": "AboutPage",
@@ -200,6 +210,7 @@ export default function SEOManager() {
         title = "Contact Our Editorial Staff | Prime Learn Space";
         description = "Get in touch with the editorial team at Prime Learn Space regarding technical tips, reviews, or advertising pitches.";
         canonicalUrl = `${siteUrl}/#contact`;
+        keywords = "Contact, Editorial Staff, Prime Learn Space, Technical Tips, Reviews, Advertising Pitches";
         schemaMarkup = {
           "@context": "https://schema.org",
           "@type": "ContactPage",
@@ -214,12 +225,14 @@ export default function SEOManager() {
         title = "Privacy Policy | Prime Learn Space";
         description = "Read our strict privacy policy regarding complete client-side cookie anonymity and browser state storage.";
         canonicalUrl = `${siteUrl}/#privacy`;
+        keywords = "Privacy Policy, Cookies, Anonymity, Browser Storage, Prime Learn Space";
         break;
 
       case 'terms':
         title = "Terms of Service & Code Licenses | Prime Learn Space";
         description = "Read our terms of service regarding tech tutorial code integration licenses and comments usage guidelines.";
         canonicalUrl = `${siteUrl}/#terms`;
+        keywords = "Terms of Service, Code Licenses, Tech Tutorial, Usage Guidelines, Prime Learn Space";
         break;
 
       case 'tools':
@@ -231,10 +244,12 @@ export default function SEOManager() {
             title = `Free ${toolName} Estimation Tool & Construction Material Calculator | Prime Learn Space`;
             description = `Estimate standard quantities, total dynamic costs, and detailed structural volumes with our specialized ${toolName} civil engineering calculator.`;
             canonicalUrl = `${siteUrl}/tools/${selectedToolId}`;
+            keywords = `${toolName}, Estimation Tool, Construction, Material Calculator, Civil Engineering, Estimator`;
           } else {
             title = "Civil Engineering Material Calculators & Structural Estimators | Prime Learn Space";
             description = "Explore our set of technical engineering tools. Calculate concrete mix ratios, brick masonry wall counts, rebar structural steel weights, borewell drilling, and construction material costs.";
             canonicalUrl = `${siteUrl}/tools`;
+            keywords = "Civil Engineering, Material Calculators, Structural Estimators, Concrete Mix, Brick Masonry, Rebar, Borewell Drilling, Construction Costs";
           }
         }
         break;
@@ -243,6 +258,7 @@ export default function SEOManager() {
       default:
         title = "Page Not Found (404) | Prime Learn Space";
         description = "The requested publication path could not be resolved in our directory listings.";
+        keywords = "404, Page Not Found, Error, Prime Learn Space";
         break;
     }
 
@@ -257,6 +273,15 @@ export default function SEOManager() {
       document.head.appendChild(metaDescription);
     }
     metaDescription.setAttribute('content', description);
+
+    // Keywords
+    let metaKeywords = document.querySelector('meta[name="keywords"]');
+    if (!metaKeywords) {
+      metaKeywords = document.createElement('meta');
+      metaKeywords.setAttribute('name', 'keywords');
+      document.head.appendChild(metaKeywords);
+    }
+    metaKeywords.setAttribute('content', keywords);
 
     // Canonical tag
     let linkCanonical = document.querySelector('link[rel="canonical"]');

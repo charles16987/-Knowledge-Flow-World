@@ -251,6 +251,26 @@ export default function ListingView() {
                       <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed line-clamp-3 font-sans">
                         {article.excerpt}
                       </p>
+                      {article.tags && article.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {article.tags.map((tag) => (
+                            <button
+                              key={tag}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedTag(tag);
+                              }}
+                              className={`text-[10px] font-mono px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                                selectedTag?.toLowerCase() === tag.toLowerCase()
+                                  ? 'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/40 dark:border-blue-900 dark:text-blue-300'
+                                  : 'bg-zinc-50 border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800'
+                              }`}
+                            >
+                              #{tag}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="space-y-3">
@@ -338,7 +358,6 @@ export default function ListingView() {
         {/* Right Side: Sidebar Widget Column */}
         <div className="lg:col-span-4">
           <Sidebar />
-          
         </div>
 
       </div>

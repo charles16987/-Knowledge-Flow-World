@@ -1,18 +1,13 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { POPULAR_CATEGORIES ,POPULAR_TAGS  } from '../data/blogData';
+import { POPULAR_CATEGORIES } from '../data/blogData';
 
 export default function Sidebar() {
   const [searchVal, setSearchVal] = useState('');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const handleTagClick = (tag: string) => {
-  navigate(`/articles?tag=${encodeURIComponent(tag)}`);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
 
-const selectedTag = searchParams.get('tag');
   const selectedCategory = searchParams.get('category');
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -77,36 +72,6 @@ const selectedTag = searchParams.get('tag');
           })}
         </div>
       </div>
-
-      {/* Popular Tags Widget */}
-<div
-  id="sidebar-tags-widget"
-  className="border-b border-gray-200 dark:border-zinc-800 pb-8"
->
-  <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 mb-4">
-    Popular Tags
-  </h3>
-
-  <div className="flex flex-wrap gap-2">
-    {POPULAR_TAGS.map((tag) => {
-      const isSelected = selectedTag === tag;
-
-      return (
-        <button
-          key={tag}
-          onClick={() => handleTagClick(tag)}
-          className={`px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer ${
-            isSelected
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-blue-100 hover:text-blue-700 dark:hover:bg-zinc-700'
-          }`}
-        >
-          #{tag}
-        </button>
-      );
-    })}
-  </div>
-</div>
 
     </aside>
   );

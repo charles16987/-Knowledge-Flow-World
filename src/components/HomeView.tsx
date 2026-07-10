@@ -1,13 +1,41 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ARTICLES, POPULAR_CATEGORIES } from '../data/blogData';
-import { ArrowRight, Clock, Calendar, TrendingUp, Sparkles } from 'lucide-react';
+import { 
+  ArrowRight, 
+  Clock, 
+  Calendar, 
+  TrendingUp, 
+  Sparkles, 
+  Calculator, 
+  Layers, 
+  Hammer, 
+  Construction, 
+  Coins, 
+  Wrench 
+} from 'lucide-react';
+import { TOOLS_DATA } from './ToolsView';
+
+const TOOL_ICONS: Record<string, React.ReactNode> = {
+  cement: <Layers className="h-5 w-5 text-blue-600 dark:text-blue-400" />,
+  brick: <Construction className="h-5 w-5 text-amber-600 dark:text-amber-400" />,
+  steel: <Hammer className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />,
+  mix: <Wrench className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />,
+  building: <Calculator className="h-5 w-5 text-purple-600 dark:text-purple-400" />,
+  borewell: <Coins className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />,
+};
 
 export default function HomeView() {
   const navigate = useNavigate();
 
-  const featuredArticle = ARTICLES[ARTICLES.length - 1];
-  const latestArticles = [...ARTICLES].sort((a, b) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()).slice(0, 6);
+  // Find the most recently updated or published article to show as the Featured Publication
+  const featuredArticle = [...ARTICLES].sort((a, b) => {
+    const dateA = new Date(a.updatedDate || a.publishDate).getTime();
+    const dateB = new Date(b.updatedDate || b.publishDate).getTime();
+    return dateB - dateA;
+  })[0] || ARTICLES[0];
+
+  const latestArticles = [...ARTICLES].sort((a, b) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()).slice(0, 3);
   const trendingArticles = ARTICLES.filter(a => a.trending).slice(0, 3);
 
   const handleArticleClick = (id: string) => {
@@ -17,6 +45,11 @@ export default function HomeView() {
 
   const handleCategoryClick = (categoryName: string) => {
     navigate(`/articles?category=${encodeURIComponent(categoryName)}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToolClick = (id: string) => {
+    navigate(`/tools/${id}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -144,6 +177,80 @@ export default function HomeView() {
             </div>
           </div>
 
+        </div>
+      </section>
+
+      {/* 2.5 Interactive Construction & Estimation Tools Section */}
+      <section id="tools-preview-section" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 border-t border-gray-200 dark:border-zinc-800 pt-16">
+        <div className="space-y-8 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-zinc-800 pb-3">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                <Calculator className="h-3.5 w-3.5 animate-pulse" /> Interactive Estimators
+              </span>
+              <h2 className="font-sans text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
+                Professional Construction Tools
+              </h2>
+            </div>
+            <button
+              onClick={() => {
+                navigate('/tools');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1.5 text-sm text-blue-600 dark:text-blue-400 hover:underline font-semibold cursor-pointer self-start sm:self-center"
+            >
+              <span>Explore all tools</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {TOOLS_DATA.map((tool) => (
+              <div 
+                key={tool.id} 
+                onClick={() => handleToolClick(tool.id)}
+                className="group flex flex-col justify-between p-6 rounded-xl border border-gray-100 dark:border-zinc-900 bg-zinc-50/30 dark:bg-zinc-900/10 hover:border-blue-200 dark:hover:border-blue-900/40 hover:bg-white dark:hover:bg-zinc-950 transition-all duration-300 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-0.5"
+              >
+                <div className="space-y-4">
+                  {/* Category & Icon Header */}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] uppercase font-mono font-bold tracking-wider px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
+                      {tool.category}
+                    </span>
+                    <div className="p-2 rounded-lg bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 shadow-sm group-hover:scale-110 transition-transform duration-300">
+                      {TOOL_ICONS[tool.id] || <Calculator className="h-5 w-5 text-blue-600" />}
+                    </div>
+                  </div>
+
+                  {/* Title & Excerpt */}
+                  <div className="space-y-2">
+                    <h3 className="font-sans text-lg font-bold text-zinc-900 dark:text-zinc-50 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+                      {tool.title}
+                    </h3>
+                    <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed line-clamp-3 font-sans">
+                      {tool.excerpt}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Specs list & Action Button */}
+                <div className="space-y-4 pt-4 mt-4 border-t border-gray-100 dark:border-zinc-900">
+                  <div className="flex flex-wrap gap-1.5">
+                    {tool.specs.slice(0, 2).map((spec, i) => (
+                      <span key={i} className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50/40 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 border border-blue-100/50 dark:border-blue-900/20">
+                        {spec}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-1 transition-transform duration-300">
+                    <span>Calculate Now</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
